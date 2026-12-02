@@ -1,0 +1,8 @@
+colorama==0.4.6
+iniconfig==1.1.1
+packaging==24.2
+pluggy==1.5.0
+py4j==0.10.9.9
+pyspark==4.1.4
+pytest==8.3.5
+ruff==0.17.6
