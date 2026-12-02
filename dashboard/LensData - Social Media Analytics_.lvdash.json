@@ -1,0 +1,921 @@
+{
+  "datasets": [
+    {
+      "name": "610964c5",
+      "displayName": "indicadores generales",
+      "queryLines": [
+        "SELECT\r\n",
+        "    SUM(videos_publicados) AS publicaciones,\r\n",
+        "    SUM(videos_medidos) AS videos_medidos,\r\n",
+        "    SUM(reproducciones) AS reproducciones,\r\n",
+        "    SUM(interacciones) AS interacciones,\r\n",
+        "    ROUND(\r\n",
+        "        100.0 * SUM(interacciones)\r\n",
+        "        / NULLIF(SUM(reproducciones), 0), 2\r\n",
+        "    ) AS engagement,\r\n",
+        "    ROUND(\r\n",
+        "        100.0 * SUM(videos_medidos)\r\n",
+        "        / NULLIF(SUM(videos_publicados), 0), 2\r\n",
+        "    ) AS cobertura\r\n",
+        "FROM workspace.lensdata_gold.rendimiento_plataforma;"
+      ]
+    },
+    {
+      "name": "31cc809b",
+      "displayName": "rendimiento por categoría",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM workspace.lensdata_gold.rendimiento_categoria;"
+      ]
+    },
+    {
+      "name": "e1cf857d",
+      "displayName": "rendimiento por plataforma",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM workspace.lensdata_gold.rendimiento_plataforma;"
+      ]
+    },
+    {
+      "name": "2a836ef1",
+      "displayName": "evolución de vídeos",
+      "queryLines": [
+        "SELECT *,\r\n",
+        "    CONCAT(plataforma, ' - ', video_id) AS video\r\n",
+        "FROM workspace.lensdata_gold.rendimiento_video;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "1397a81a",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "publicaciones",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "610964c5",
+                  "fields": [
+                    {
+                      "name": "sum(publicaciones)",
+                      "expression": "SUM(`publicaciones`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Publicaciones",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(publicaciones)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "reproducciones-d3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "610964c5",
+                  "fields": [
+                    {
+                      "name": "sum(reproducciones)",
+                      "expression": "SUM(`reproducciones`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Reproducciones D3\n\n# ",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(reproducciones)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "interacciones-d3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "610964c5",
+                  "fields": [
+                    {
+                      "name": "sum(interacciones)",
+                      "expression": "SUM(`interacciones`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Interacciones D3\n\n# ",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(interacciones)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "engagement-d3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "610964c5",
+                  "fields": [
+                    {
+                      "name": "sum(engagement)",
+                      "expression": "SUM(`engagement`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Engagement D3",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(engagement)",
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cobertura-d3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "610964c5",
+                  "fields": [
+                    {
+                      "name": "sum(cobertura)",
+                      "expression": "SUM(`cobertura`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cobertura D3\n\n# ",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(cobertura)",
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "818ff70c",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<span style=\"font-size: 30px;font-family: Orbitron;\">LENSDATA</span>\n",
+                    "\n",
+                    "<span style=\"font-size: 18px;\">Análisis de rendimiento en redes sociales</span>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "que-categoria-genera-mas-interaccion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "31cc809b",
+                  "fields": [
+                    {
+                      "name": "plataforma",
+                      "expression": "`plataforma`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "avg(tasa_interaccion)",
+                      "expression": "AVG(`tasa_interaccion`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**¿Qué categoría genera más interacción?**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "categoria",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(tasa_interaccion)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "plataforma",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "instagram",
+                        "color": "#B19AFB"
+                      },
+                      {
+                        "value": "tiktok",
+                        "color": "#8DF5C7"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "que-plataforma-funciona-mejor",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e1cf857d",
+                  "fields": [
+                    {
+                      "name": "plataforma",
+                      "expression": "`plataforma`"
+                    },
+                    {
+                      "name": "avg(tasa_interaccion)",
+                      "expression": "AVG(`tasa_interaccion`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**¿Qué plataforma funciona mejor?**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#B19AFB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "plataforma",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(tasa_interaccion)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "plataforma",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "instagram",
+                        "color": "#B19AFB"
+                      },
+                      {
+                        "value": "tiktok",
+                        "color": "#8DF5C7"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "como-evoluciona-cada-video",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2a836ef1",
+                  "fields": [
+                    {
+                      "name": "video",
+                      "expression": "`video`"
+                    },
+                    {
+                      "name": "dia_video",
+                      "expression": "`dia_video`"
+                    },
+                    {
+                      "name": "max(reproducciones)",
+                      "expression": "MAX(`reproducciones`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**¿Cómo evoluciona cada vídeo?**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "dia_video",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "max(reproducciones)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "video",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "color": "#B19AFB",
+                        "value": "instagram - V000"
+                      },
+                      {
+                        "color": "#8DF5C7",
+                        "value": "instagram - V001"
+                      },
+                      {
+                        "color": "#E5DCFF",
+                        "value": "instagram - V002"
+                      },
+                      {
+                        "color": "#C9B6FF",
+                        "value": "instagram - V003"
+                      },
+                      {
+                        "color": "#B2F9D8",
+                        "value": "instagram - V004"
+                      },
+                      {
+                        "color": "#DCCFFF",
+                        "value": "instagram - V005"
+                      },
+                      {
+                        "color": "#A58CF8",
+                        "value": "instagram - V006"
+                      },
+                      {
+                        "color": "#7DEBB8",
+                        "value": "instagram - V007"
+                      },
+                      {
+                        "color": "#F0EAFF",
+                        "value": "instagram - V008"
+                      },
+                      {
+                        "color": "#FFB8C9",
+                        "value": "instagram - V009"
+                      },
+                      {
+                        "color": "#FFD1B8",
+                        "value": "instagram - V010"
+                      },
+                      {
+                        "color": "#FFEDB3",
+                        "value": "instagram - V011"
+                      },
+                      {
+                        "color": "#CFF0B5",
+                        "value": "instagram - V012"
+                      },
+                      {
+                        "color": "#A7F2CE",
+                        "value": "instagram - V013"
+                      },
+                      {
+                        "color": "#8BE8DC",
+                        "value": "instagram - V014"
+                      },
+                      {
+                        "color": "#8CD9FF",
+                        "value": "instagram - V015"
+                      },
+                      {
+                        "color": "#A5B4FF",
+                        "value": "instagram - V016"
+                      },
+                      {
+                        "color": "#B9A0F7",
+                        "value": "instagram - V017"
+                      },
+                      {
+                        "color": "#D2A0F7",
+                        "value": "instagram - V018"
+                      },
+                      {
+                        "color": "#EFA6F7",
+                        "value": "instagram - V019"
+                      },
+                      {
+                        "color": "#F7A6D9",
+                        "value": "tiktok - V000"
+                      },
+                      {
+                        "color": "#F7B5B5",
+                        "value": "tiktok - V001"
+                      },
+                      {
+                        "color": "#EFD9A6",
+                        "value": "tiktok - V002"
+                      },
+                      {
+                        "color": "#D0EFB5",
+                        "value": "tiktok - V003"
+                      },
+                      {
+                        "color": "#B2F0B5",
+                        "value": "tiktok - V004"
+                      },
+                      {
+                        "color": "#7FF0D2",
+                        "value": "tiktok - V005"
+                      },
+                      {
+                        "color": "#7FE7F0",
+                        "value": "tiktok - V006"
+                      },
+                      {
+                        "color": "#AEE7FF",
+                        "value": "tiktok - V007"
+                      },
+                      {
+                        "color": "#C0C9FF",
+                        "value": "tiktok - V008"
+                      },
+                      {
+                        "color": "#C8B0F7",
+                        "value": "tiktok - V009"
+                      },
+                      {
+                        "color": "#E0BFF5",
+                        "value": "tiktok - V010"
+                      },
+                      {
+                        "color": "#F2BCE5",
+                        "value": "tiktok - V011"
+                      },
+                      {
+                        "color": "#FFADD9",
+                        "value": "tiktok - V012"
+                      },
+                      {
+                        "color": "#FFD6C2",
+                        "value": "tiktok - V013"
+                      },
+                      {
+                        "color": "#FFF6C2",
+                        "value": "tiktok - V014"
+                      },
+                      {
+                        "color": "#D6F7C9",
+                        "value": "tiktok - V015"
+                      },
+                      {
+                        "color": "#BFF0DA",
+                        "value": "tiktok - V016"
+                      },
+                      {
+                        "color": "#93E7C9",
+                        "value": "tiktok - V017"
+                      },
+                      {
+                        "color": "#9ED1F5",
+                        "value": "tiktok - V018"
+                      },
+                      {
+                        "color": "#B7A6F0",
+                        "value": "tiktok - V019"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 11,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro-video",
+            "queries": [
+              {
+                "name": "dashboards/01f1ee3a1585149ba6c5da7f4407364c/datasets/01f1ee3a54d91e31be94045f65e4de5a_video",
+                "query": {
+                  "datasetName": "2a836ef1",
+                  "fields": [
+                    {
+                      "name": "video",
+                      "expression": "`video`"
+                    },
+                    {
+                      "name": "video_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Vídeo"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "video",
+                    "queryName": "dashboards/01f1ee3a1585149ba6c5da7f4407364c/datasets/01f1ee3a54d91e31be94045f65e4de5a_video"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 11,
+            "y": 10,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cobertura-categorias",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "31cc809b",
+                  "fields": [
+                    {
+                      "name": "plataforma",
+                      "expression": "`plataforma`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "videos_publicados",
+                      "expression": "`videos_publicados`"
+                    },
+                    {
+                      "name": "videos_medidos",
+                      "expression": "`videos_medidos`"
+                    },
+                    {
+                      "name": "cobertura_pct",
+                      "expression": "`cobertura_pct`"
+                    },
+                    {
+                      "name": "tasa_interaccion",
+                      "expression": "`tasa_interaccion`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Cobertura de las categorías**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "plataforma"
+                  },
+                  {
+                    "fieldName": "categoria"
+                  },
+                  {
+                    "fieldName": "videos_publicados"
+                  },
+                  {
+                    "fieldName": "videos_medidos"
+                  },
+                  {
+                    "fieldName": "cobertura_pct"
+                  },
+                  {
+                    "fieldName": "tasa_interaccion"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#1A242C",
+        "dark": "#1A242C"
+      },
+      "widgetBackgroundColor": {
+        "light": "#12181D",
+        "dark": "#12181D"
+      },
+      "widgetBorderColor": {
+        "light": "#11171C",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#E8ECF0",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#9877C1",
+        "dark": "#9877C1"
+      },
+      "visualizationColors": [
+        "#0B4B60",
+        "#1A6892",
+        "#4D8CC0",
+        "#9580CE",
+        "#CC90C2",
+        "#EAB0D0",
+        "#F8DAE8"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Space Grotesk",
+      "widgetPadding": 8,
+      "widgetMargin": 4,
+      "widgetCornerRadius": 0,
+      "widgetShadow": 0,
+      "continuousGradient": {
+        "lightMode": {
+          "fromCategoricalIndex": 0
+        },
+        "darkMode": {
+          "fromCategoricalIndex": 0
+        }
+      },
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Space Grotesk",
+          "fontColor": {
+            "light": "#E8ECF0",
+            "dark": "#E8ECF0"
+          },
+          "fontSize": 14,
+          "fontWeight": 400
+        },
+        "widgetTitle": {
+          "fontSize": 16,
+          "fontWeight": 500
+        },
+        "widgetDescription": {
+          "fontSize": 14,
+          "fontWeight": 400
+        },
+        "fieldTitle": {
+          "textCase": "TEXT_CASE_UPPERCASE",
+          "fontColor": {
+            "light": "#D1D4D8",
+            "dark": "#D1D4D8"
+          },
+          "fontSize": 13,
+          "fontWeight": 400
+        },
+        "fieldValue": {
+          "fontColor": {
+            "light": "#D1D4D8",
+            "dark": "#D1D4D8"
+          },
+          "fontSize": 13,
+          "fontWeight": 400
+        }
+      },
+      "gridLineColor": {
+        "light": "#383E42",
+        "dark": "#383E42"
+      },
+      "axisLineColor": {
+        "light": "#515960",
+        "dark": "#515960"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}
