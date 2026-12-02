@@ -1,9 +1,8 @@
 """MERGE incremental de mediciones Silver; Bronze y sus checkpoints son de solo lectura."""
 
+from deduplicar_mediciones import KEY, METRICS, VERSION, resolver_versiones
 from delta.tables import DeltaTable
 from pyspark.sql import functions as F
-
-from deduplicar_mediciones import KEY, METRICS, VERSION, resolver_versiones
 
 
 def _require_unique(df, columns, label):

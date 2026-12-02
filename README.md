@@ -73,6 +73,12 @@ En el resultado final, regalos obtiene la mayor tasa de interacción en TikTok (
 
 El dashboard utiliza cuatro datasets SQL sobre las tres tablas Gold. Incluye indicadores, comparación por categoría y plataforma, evolución por vídeo y cobertura.
 
+## Pruebas automáticas e integración continua
+
+La primera ampliación de LensData incorpora 12 pruebas con pytest sobre la calidad de Silver, la resolución de versiones y las métricas Gold. Utilizamos PySpark local en un entorno independiente de Databricks Connect. Ruff revisa los scripts Python y GitHub Actions ejecuta ambas comprobaciones en cada push a las ramas configuradas y en los pull requests a `main`.
+
+Las 12 pruebas pasan tanto en Windows como en [GitHub Actions](https://github.com/lorenleey/LensData/actions/runs/46984445128).
+
 ## Tecnologías
 
 | Herramienta | Uso en el proyecto |
@@ -85,6 +91,8 @@ El dashboard utiliza cuatro datasets SQL sobre las tres tablas Gold. Incluye ind
 | Delta MERGE | Inserciones y actualizaciones condicionadas por versión |
 | Lakeflow Jobs y Declarative Automation Bundles | Orquestación, despliegue y recuperación de tareas |
 | Databricks AI/BI y SQL | Consultas y visualización de los resultados Gold |
+| pytest y PySpark local | Pruebas automáticas de las transformaciones |
+| Ruff y GitHub Actions | Calidad del código e integración continua |
 
 ## Archivos del trabajo realizado
 
@@ -98,6 +106,9 @@ El dashboard utiliza cuatro datasets SQL sobre las tres tablas Gold. Incluye ind
 | [`02_merge_mediciones.ipynb`](notebooks/silver/02_merge_mediciones.ipynb) | Consolidación incremental y control de archivos |
 | [`01_generar_gold.ipynb`](notebooks/gold/01_generar_gold.ipynb) | Métricas por vídeo, categoría y plataforma |
 | [`tests/`](tests/) | Validaciones de calidad, versiones, MERGE y reconciliación Gold |
+| [`tests/unit/`](tests/unit/) | 12 pruebas automatizadas con Spark local |
+| [`requirements-tests.txt`](requirements-tests.txt) | Dependencias del entorno de pruebas |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Workflow de Ruff y pytest |
 | [`test_versiones.ipynb`](tests/test_versiones.ipynb) | Pruebas de reenvío, corrección y conflicto |
 | [`scripts/generar_datos.py`](scripts/generar_datos.py) | Generación reproducible de la muestra |
 | [`resources/lensdata_job.yml`](resources/lensdata_job.yml) | Definición del Job y trigger |
@@ -118,5 +129,19 @@ databricks bundle run -t dev lensdata_job
 El Job ejecuta las cinco tareas de transformación y la validación Gold. También puede iniciarse por llegada de archivos; para una carga manual controlada, pausar temporalmente el trigger. Los demás notebooks de `tests/` se ejecutan por separado.
 
 3. Importar el archivo `.lvdash.json` de [`dashboard/`](dashboard/) en Databricks, seleccionar un SQL warehouse con acceso a Gold y ejecutar los datasets.
+
+### Pruebas locales
+
+Con Java 17, Python 3.12 y `uv`, desde PowerShell en la raíz del proyecto:
+
+```powershell
+uv venv .venv-tests --python 3.12
+uv pip install --python .venv-tests/Scripts/python.exe -r requirements-tests.txt
+Remove-Item Env:SPARK_HOME -ErrorAction SilentlyContinue
+.\.venv-tests\Scripts\python.exe -m ruff check scripts tests/unit
+.\.venv-tests\Scripts\python.exe -m pytest tests/unit -v
+```
+
+El entorno de pruebas no necesita credenciales de Databricks. Se conservan los notebooks de integración para comprobar el pipeline en el workspace.
 
 Consulta el [contrato de calidad](docs/calidad_datos.md), el [diseño técnico](docs/arquitectura.md) y la [propuesta](docs/propuesta.md).
