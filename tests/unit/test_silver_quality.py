@@ -1,8 +1,8 @@
 from datetime import date
 
 from scripts.silver_quality import (
-    transform_publicaciones,
     transform_mediciones,
+    transform_publicaciones,
 )
 
 PUB_SCHEMA = """

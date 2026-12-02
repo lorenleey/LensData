@@ -1,7 +1,7 @@
 """Resolución de versiones Silver sin escrituras ni MERGE."""
 
-from pyspark.sql import Window, functions as F
-
+from pyspark.sql import Window
+from pyspark.sql import functions as F
 
 KEY = ["plataforma", "video_id", "fecha_medicion"]
 METRICS = ["reproducciones", "me_gusta", "comentarios", "compartidos"]

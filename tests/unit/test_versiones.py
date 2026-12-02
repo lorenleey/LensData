@@ -58,6 +58,7 @@ def test_correccion_version_superior(spark):
     assert fila.resolution == "CORRECCION"
     assert superadas.count() == 1
     assert conflictos.count() == 0
+    assert reenvios.count() == 0
 
 
 def test_version_antigua_tardia(spark):
@@ -94,6 +95,7 @@ def test_conflicto_misma_version(spark):
     assert candidatas.count() == 0
     assert conflictos.count() == 2
     assert superadas.count() == 1
+    assert reenvios.count() == 0
 
     assert all(
         fila.conflict_code

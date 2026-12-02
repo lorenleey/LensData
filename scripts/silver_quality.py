@@ -1,6 +1,7 @@
 """Transformaciones puras de Bronze a Silver; no escribe tablas ni toca checkpoints."""
 
-from pyspark.sql import Window, functions as F
+from pyspark.sql import Window
+from pyspark.sql import functions as F
 
 
 def _empty():
