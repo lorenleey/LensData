@@ -301,5 +301,26 @@ Al darle al botón de arriba a la derecha `Run now`, se empiezan a ejecutar nues
 
 ![Runned](img/f16-ejecucion-lakeflow.png)
 
+### Configuración del trigger
 
+Añadimos un trigger de llegada de archivos en `resources/lensdata_job.yml` para iniciar el Job cuando se reciben nuevas mediciones en el volumen. Se configura una espera de 60 segundos tras la última llegada y un intervalo mínimo de 15 minutos entre disparos.
 
+![configuración del trigger](img/f18-configuracion-trigger-yml.png)
+
+![trigger activado](img/f18-trigger-activado.png)
+
+## Tarea 11 - Auditoría del pipeline
+
+Para comprobar el funcionamiento del pipeline incorporamos un lote con dos mediciones de TikTok V000: una nueva del tercer día y un reenvío de la versión antigua del primer día.
+
+Consultamos las tablas Gold mediante SQL y se comprueba que la corrección v2 conserva sus 950 reproducciones y que se incorpora la medición del tercer día con 1500 reproducciones.
+
+| TikTok - regalos | Antes | Después |
+|---|---:|---:|
+| Vídeos medidos | 4/5 | 5/5 |
+| Cobertura | 80 % | 100 % |
+| Reproducciones | 622 | 2122 |
+| Interacciones | 41 | 151 |
+| Tasa de interacción | 6,59 % | 7,12 % |
+
+Con este nuevo lote, regalos pasa a ser la categoría con mayor tasa de interacción en TikTok dentro de nuestra muestra.
