@@ -6,7 +6,9 @@ LensData parte de publicaciones de una tienda ficticia en TikTok e Instagram. De
 
 Para comparar las categorías en las mismas condiciones, analizamos las interacciones por cada 100 reproducciones al tercer día de vida de cada vídeo. El pipeline carga los datos en Bronze, los limpia y consolida en Silver mediante Delta MERGE y calcula las métricas de negocio en Gold.
 
-El proyecto utiliza una muestra sintética de 40 publicaciones y 12 días de mediciones.
+Mini proyecto **DP-750**, con una muestra sintética de 40 publicaciones y 12 días de mediciones. La ingesta se automatiza mediante Lakeflow Jobs y los resultados se consultan en un dashboard de Databricks.
+
+![Dashboard de LensData](img/f21-dashboard-completo.png)
 
 Para el desarrollo utilizamos Databricks Free Edition con cómputo serverless, ya que nos permite trabajar con las herramientas necesarias para construir el pipeline y responder nuestras preguntas de negocio.
 
@@ -25,29 +27,38 @@ flowchart LR
     S --> Q["Rechazados"]
     V --> G["Gold · Métricas por vídeo, categoría y plataforma"]
     S -->|Publicaciones válidas| G
+    G --> BI["Databricks AI/BI Dashboard"]
+    CSV -. llegada de archivos .-> J["Lakeflow Jobs"]
+    J -. orquesta .-> AL
+    J -. orquesta .-> S
+    J -. orquesta .-> M
+    J -. orquesta y valida .-> G
 ```
 
-Los archivos de mediciones se conservan en `recepcion/mediciones/lote_XX/`, `lote_reenvio/` y `lote_correccion/`. Bronze almacena los campos como cadenas y registra `_metadata.file_path` en `_source_file`. Silver conserva los rechazos con su motivo y procedencia.
+Los archivos de mediciones se conservan por lotes en `recepcion/mediciones/`. Bronze almacena los campos como cadenas y registra `_metadata.file_path` en `_source_file`. Silver conserva los rechazos con su motivo y procedencia.
 
 ## Resultados y validaciones
 
 | Comprobación | Resultado |
 | --- | --- |
-| Archivos recibidos | 15 CSV, incluidos el vídeo desconocido, el reenvío y la corrección |
-| Filas en Bronze | 473 |
+| Archivos de mediciones procesados | 17 CSV |
+| Filas en Bronze | 476 |
 | Repetición sin archivos nuevos | 471 → 471 filas |
 | Publicaciones Silver | 40 válidas, 0 rechazadas |
-| Mediciones Silver intermedias | 469 válidas, 4 rechazadas |
-| Consolidación Silver | 467 candidatas, 15 archivos procesados, 1 reenvío idéntico, 0 conflictos reales |
+| Mediciones Silver intermedias | 472 válidas, 4 rechazadas |
+| Consolidación Silver | 469 mediciones vigentes, 0 conflictos registrados |
 | Pruebas de MERGE | 7 escenarios de integración ejecutados |
-| Gold | 467 mediciones por vídeo y fecha, 8 combinaciones de categoría y plataforma, 2 plataformas |
-| Cobertura al tercer día | 38 de 40 publicaciones |
+| Gold | 469 mediciones por vídeo y fecha, 8 combinaciones de categoría y plataforma, 2 plataformas |
+| Cobertura al tercer día | 39 de 40 publicaciones (97,5 %) |
+| Lakeflow | Ejecución automática, repetición sin nuevas entradas y recuperación mediante Repair run |
 
 En las pruebas del pipeline se comprueba que la corrección v2 de `tiktok/V000/2026-11-01` prevalece sobre el original y su reenvío v1. Las pruebas de integración comprobaron inserción, corrección, reenvíos, versiones antiguas, conflictos e idempotencia sobre tablas Delta de prueba.
 
 ![Validación y recuento de registros rechazados en Silver](img/f10-validacion-rechazos.png)
 
-![Ejecución de la consolidación incremental de Silver](img/f12-carga-incremental-merge.png)
+![Ejecución automática por llegada de archivos](img/f19-ejecucion-automatica.png)
+
+![Recuperación del Job](img/f20-job-reparado.png)
 
 ## Análisis de interacción
 
@@ -56,11 +67,11 @@ Las tablas Gold permiten consultar la evolución de cada vídeo y comparar categ
 | Plataforma | Vídeos medidos | Reproducciones | Interacciones | Tasa de interacción |
 | --- | ---: | ---: | ---: | ---: |
 | Instagram | 20/20 | 3612 | 243 | 6,73 % |
-| TikTok | 18/20 | 3607 | 243 | 6,74 % |
+| TikTok | 19/20 | 5107 | 353 | 6,91 % |
 
-En esta muestra sintética, comida asiática obtiene la mayor tasa de interacción en ambas plataformas (7,00 % en Instagram y 7,02 % en TikTok). En TikTok se midieron cuatro de los cinco vídeos de esa categoría al tercer día, por lo que también hay que considerar la cobertura.
+En el resultado final, regalos obtiene la mayor tasa de interacción en TikTok (7,12 %) y comida asiática en Instagram (7,00 %). En conjunto, el dashboard muestra 596 interacciones, un engagement del 6,84 % y una cobertura del 97,5 % al tercer día. Son resultados de una muestra sintética, no de redes sociales reales.
 
-![Comparación de categorías al tercer día](img/f13-tabla-rendimiento-categoria.png)
+El dashboard utiliza cuatro datasets SQL sobre las tres tablas Gold. Incluye indicadores, comparación por categoría y plataforma, evolución por vídeo y cobertura.
 
 ## Tecnologías
 
@@ -72,13 +83,15 @@ En esta muestra sintética, comida asiática obtiene la mayor tasa de interacci�
 | Delta Lake | Almacenamiento de Bronze, Silver y Gold |
 | Window Functions | Selección de la versión válida más reciente por clave |
 | Delta MERGE | Inserciones y actualizaciones condicionadas por versión |
+| Lakeflow Jobs y Declarative Automation Bundles | Orquestación, despliegue y recuperación de tareas |
+| Databricks AI/BI y SQL | Consultas y visualización de los resultados Gold |
 
 ## Archivos del trabajo realizado
 
 | Ruta | Contenido |
 | --- | --- |
 | [`config/bronze.json`](config/bronze.json) | Rutas, tablas, checkpoints y esquemas de entrada |
-| [`data/sample/`](data/sample/) | Publicaciones y lotes CSV de prueba |
+| [`data/sample/`](data/sample/) | Publicaciones y lotes CSV de prueba ([descripción de los lotes](data/README.md)) |
 | [`01_ingestar_publicaciones.ipynb`](notebooks/bronze/01_ingestar_publicaciones.ipynb) | Carga de publicaciones en Bronze |
 | [`02_ingestar_mediciones.ipynb`](notebooks/bronze/02_ingestar_mediciones.ipynb) | Ingesta incremental de mediciones |
 | [`01_transformar_silver.ipynb`](notebooks/silver/01_transformar_silver.ipynb) | Tipado, reglas de calidad y rechazos |
@@ -87,10 +100,23 @@ En esta muestra sintética, comida asiática obtiene la mayor tasa de interacci�
 | [`tests/`](tests/) | Validaciones de calidad, versiones, MERGE y reconciliación Gold |
 | [`test_versiones.ipynb`](tests/test_versiones.ipynb) | Pruebas de reenvío, corrección y conflicto |
 | [`scripts/generar_datos.py`](scripts/generar_datos.py) | Generación reproducible de la muestra |
+| [`resources/lensdata_job.yml`](resources/lensdata_job.yml) | Definición del Job y trigger |
+| [`dashboard/`](dashboard/) | Exportación del dashboard de Databricks |
 | [`desarrollo.md`](desarrollo.md) | Desarrollo y evidencias de las ejecuciones |
 
 ## Ejecución y pruebas
 
-Ejecutar los notebooks de Bronze en orden, seguidos de `notebooks/silver/01_transformar_silver.ipynb` y `notebooks/silver/02_merge_mediciones.ipynb`. Por último, ejecutar `notebooks/gold/01_generar_gold.ipynb`. Los notebooks de `tests/` contienen comprobaciones manuales con Spark y se ejecutan por separado.
+1. Crear los esquemas y el volumen definidos en `config/bronze.json` en Databricks. Subir el catálogo de publicaciones y los CSV por lotes a las rutas de recepción. No subir `mediciones_recuperacion_error.csv` salvo durante la prueba de fallo.
+2. Desde el repositorio, con la CLI de Databricks autenticada y el host de `databricks.yml` adaptado al workspace, ejecutar:
+
+```bash
+databricks bundle validate -t dev
+databricks bundle deploy -t dev
+databricks bundle run -t dev lensdata_job
+```
+
+El Job ejecuta las cinco tareas de transformación y la validación Gold. También puede iniciarse por llegada de archivos; para una carga manual controlada, pausar temporalmente el trigger. Los demás notebooks de `tests/` se ejecutan por separado.
+
+3. Importar el archivo `.lvdash.json` de [`dashboard/`](dashboard/) en Databricks, seleccionar un SQL warehouse con acceso a Gold y ejecutar los datasets.
 
 Consulta el [contrato de calidad](docs/calidad_datos.md), el [diseño técnico](docs/arquitectura.md) y la [propuesta](docs/propuesta.md).

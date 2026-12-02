@@ -1,6 +1,8 @@
 # Arquitectura y transformación
 
-CSV → Auto Loader → Bronze → Silver intermedia → resolución de versiones → Delta MERGE → Silver vigente.
+CSV → Auto Loader → Bronze → Silver intermedia → resolución de versiones → Delta MERGE → Silver vigente → Gold → AI/BI Dashboard.
+
+Lakeflow Jobs coordina la ingesta, transformación, consolidación y validación de Gold.
 
 # Tarea 5 · Transformación de Bronze a Silver
 
@@ -49,3 +51,19 @@ La función [procesar_incremental](../scripts/merge_mediciones.py) valida la cob
 Las escrituras siguen el orden conflictos → MERGE definitivo → confirmación en `archivos_procesados`. El MERGE actualiza únicamente si la versión entrante es superior e inserta claves nuevas. Los conflictos de igual versión se identifican mediante un hash de sus atributos y procedencia. El proceso presupone archivos de recepción inmutables y un único escritor; las tres escrituras Delta no constituyen una transacción conjunta. El reprocesamiento explícito selecciona rutas concretas y no reinicia Bronze.
 
 La ejecución registrada procesó 15 archivos con 467 candidatas y ningún conflicto real. El [notebook de integración](../tests/test_merge.ipynb) verificó siete escenarios de inserción, actualización, reenvío, conflicto e idempotencia.
+
+## Gold y capa de consumo
+
+Las tablas Delta de `workspace.lensdata_gold` se reconstruyen desde las publicaciones y mediciones vigentes de Silver:
+
+| Tabla | Granularidad |
+|---|---|
+| `rendimiento_video` | Plataforma, vídeo y fecha de medición |
+| `rendimiento_categoria` | Plataforma y categoría al día 3 |
+| `rendimiento_plataforma` | Plataforma al día 3 |
+
+La tasa de interacción es 100 × interacciones / reproducciones. Las agregaciones utilizan el cociente de sumas para vídeos con reproducciones positivas. Se conserva la cobertura de las publicaciones medidas. El dashboard [exportado](../dashboard/) consulta las tres tablas mediante cuatro datasets SQL.
+
+## Orquestación y recuperación
+
+El [Job](../resources/lensdata_job.yml) ejecuta seis tareas consecutivas: publicaciones Bronze, mediciones Bronze, transformación Silver, MERGE, generación Gold y validación Gold. Se limita a una ejecución concurrente y utiliza un trigger por llegada de archivos al volumen de mediciones, con 60 segundos de espera tras el último archivo y 900 segundos de intervalo mínimo entre disparos. La ejecución automática, el reprocesamiento sin entradas nuevas y Repair run se documentan en [desarrollo.md](../desarrollo.md). El dashboard es la capa de consumo de Gold, no una tarea adicional del Job versionado.

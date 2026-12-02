@@ -388,3 +388,22 @@ El Job finaliza con estado `Succeeded` y se comprueba que las tareas pendientes 
 Al consultar las tablas, Bronze pasa de 475 a 476 mediciones y Silver vigente y Gold vídeo pasan de 468 a 469. Se mantienen los cuatro rechazos y no se generan conflictos.
 
 ![validación tras la recuperación](img/f20-resumen-subida-cvs-corregido.png)
+
+## Tarea 13 - Dashboard
+
+Para la capa de consumo utilizamos AI/BI Dashboards de Databricks, consultando directamente las tablas Gold mediante SQL. Se crean cuatro datasets sin necesidad de añadir nuevas tablas.
+
+| Dataset | Tabla de origen |
+|---|---|
+| Indicadores generales | `rendimiento_plataforma` |
+| Rendimiento por categoría | `rendimiento_categoria` |
+| Rendimiento por plataforma | `rendimiento_plataforma` |
+| Evolución de vídeos | `rendimiento_video` |
+
+![datasets del dashboard](img/f21-datasets.png)
+
+El panel permite comparar las categorías y plataformas al tercer día, consultar la cobertura y seleccionar un vídeo para visualizar su evolución. Se obtiene un total de 40 publicaciones, 596 interacciones, un engagement del 6,84 % y una cobertura del 97,5 % al tercer día.
+
+![dashboard de LensData](img/f21-dashboard-completo.png)
+
+Exportamos el dashboard en formato `.lvdash.json` y lo guardamos en [dashboard/](dashboard/) para conservar los datasets y las visualizaciones en el repositorio.
