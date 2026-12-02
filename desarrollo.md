@@ -311,9 +311,33 @@ Añadimos un trigger de llegada de archivos en `resources/lensdata_job.yml` para
 
 ## Tarea 11 - Auditoría del pipeline
 
-Para comprobar el funcionamiento del pipeline incorporamos un lote con dos mediciones de TikTok V000: una nueva del tercer día y un reenvío de la versión antigua del primer día.
+Utilizamos las consultas de [auditoria_pipeline.sql](tests/auditoria_pipeline.sql) para comprobar el estado de las tablas antes y después de recibir un nuevo lote.
 
-Consultamos las tablas Gold mediante SQL y se comprueba que la corrección v2 conserva sus 950 reproducciones y que se incorpora la medición del tercer día con 1500 reproducciones.
+![auditoría inicial](img/f19-auditoria-inicial.png)
+
+Subimos `mediciones_auditoria_01.csv` al volumen con dos registros de TikTok V000: una medición del tercer día y un reenvío de la versión antigua del primer día.
+
+![nuevo lote de auditoría](img/f19-datos-auditoria.png)
+
+El trigger inicia automáticamente el Job (`By file arrival`) y finaliza con estado `Succeeded` en 3 minutos y 40 segundos.
+
+![ejecución automática](img/f19-ejecucion-automatica.png)
+
+### Validación de resultados
+
+| Tabla | Antes | Después |
+|---|---:|---:|
+| Bronze mediciones | 473 | 475 |
+| Silver mediciones | 469 | 471 |
+| Silver vigentes | 467 | 468 |
+| Archivos procesados | 15 | 16 |
+| Gold vídeo | 467 | 468 |
+
+Los rechazos se mantienen en 4 y no se generan conflictos.
+
+![auditoría posterior](img/f19-auditoria-posterior.png)
+
+En Gold se comprueba que la corrección v2 conserva sus 950 reproducciones y se incorpora la medición del tercer día con 1500 reproducciones.
 
 | TikTok - regalos | Antes | Después |
 |---|---:|---:|
@@ -324,3 +348,19 @@ Consultamos las tablas Gold mediante SQL y se comprueba que la corrección v2 co
 | Tasa de interacción | 6,59 % | 7,12 % |
 
 Con este nuevo lote, regalos pasa a ser la categoría con mayor tasa de interacción en TikTok dentro de nuestra muestra.
+
+![actualización de Gold](img/f19-actualizacion-gold.png)
+
+### Idempotencia e historial
+
+Volvemos a ejecutar el Job manualmente sin subir archivos nuevos. Finaliza correctamente en 2 minutos y 41 segundos.
+
+![ejecución manual del Job](img/f19-ejecucion-manual.png)
+
+La tarea `silver_merge` indica que no hay entradas nuevas y que se han procesado 0 archivos.
+
+![comprobación de idempotencia](img/f19-idempotencia-job.png)
+
+Con `DESCRIBE HISTORY` se comprueba que la tabla de mediciones vigentes conserva el historial de operaciones MERGE y que su última versión es la 2.
+
+![historial Delta](img/f19-historial-delta.png)
