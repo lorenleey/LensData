@@ -364,3 +364,27 @@ La tarea `silver_merge` indica que no hay entradas nuevas y que se han procesado
 Con `DESCRIBE HISTORY` se comprueba que la tabla de mediciones vigentes conserva el historial de operaciones MERGE y que su última versión es la 2.
 
 ![historial Delta](img/f19-historial-delta.png)
+
+## Tarea 12 - Recuperación ante fallos
+
+Para probar la recuperación del pipeline, subimos un CSV al volumen con la columna `visualizaciones` en lugar de `reproducciones`.
+
+![cabecera incorrecta](img/f20-error-cabecera.png)
+
+![subida del archivo incorrecto](img/f20-archivo-incorrecto.png)
+
+Al ejecutar el Job, falla la tarea `bronze_mediciones` y las tareas de Silver y Gold quedan sin ejecutar.
+
+![ejecución fallida](img/f20-job-fallido.png)
+
+Retiramos el archivo incorrecto, subimos el CSV corregido y utilizamos **Repair run** para volver a ejecutar las cinco tareas afectadas, sin repetir la carga de publicaciones.
+
+![confirmación de repair run](img/f20-confirmar-repair-run.png)
+
+El Job finaliza con estado `Succeeded` y se comprueba que las tareas pendientes se han ejecutado correctamente.
+
+![job reparado](img/f20-job-reparado.png)
+
+Al consultar las tablas, Bronze pasa de 475 a 476 mediciones y Silver vigente y Gold vídeo pasan de 468 a 469. Se mantienen los cuatro rechazos y no se generan conflictos.
+
+![validación tras la recuperación](img/f20-resumen-subida-cvs-corregido.png)
