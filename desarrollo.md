@@ -407,3 +407,59 @@ El panel permite comparar las categorías y plataformas al tercer día, consulta
 ![dashboard de LensData](img/f21-dashboard-completo.png)
 
 Exportamos el dashboard en formato `.lvdash.json` y lo guardamos en [dashboard/](dashboard/) para conservar los datasets y las visualizaciones en el repositorio.
+
+# Ampliación 1 - Ingeniería de software
+
+## Tarea 15 - Entorno de pruebas
+
+Creamos un entorno independiente con `uv` y Python 3.12 para trabajar con PySpark local sin interferir con Databricks Connect. Instalamos PySpark 4.1.4, pytest 8.3.5 y Ruff 0.17.6, y comprobamos Java 17.
+
+![entorno de pruebas](img/f22-entorno-pruebas.png)
+
+## Tarea 16 - Pruebas de calidad de Silver
+
+En [tests/unit/](tests/unit/) utilizamos `conftest.py` para compartir la sesión de Spark y la configuración de Silver entre las pruebas.
+
+Con [test_silver_quality.py](tests/unit/test_silver_quality.py) comprobamos la normalización, las publicaciones idénticas y conflictivas y el rechazo de mediciones incorrectas. Las cuatro pruebas pasan en local.
+
+![pruebas de calidad de Silver](img/f23-pytest-silver.png)
+
+## Tarea 17 - Pruebas de deduplicación y versiones
+
+En [test_versiones.py](tests/unit/test_versiones.py) reutilizamos la función `resolver_versiones` con datos de prueba en memoria. Comprobamos los reenvíos idénticos, las correcciones, las versiones antiguas y los conflictos de una misma versión.
+
+![pruebas de versiones](img/f24-pytest-versiones.png)
+
+## Tarea 18 - Pruebas de Gold
+
+En [test_gold.py](tests/unit/test_gold.py) se valida el cálculo de las métricas del tercer día, la cobertura, los vídeos con cero reproducciones y los grupos sin mediciones. Utilizamos `pytest.raises` para comprobar los errores por claves duplicadas y vídeos desconocidos.
+
+Al ejecutar todas las pruebas de `tests/unit/`, obtenemos 12 pruebas superadas en 310,54 segundos.
+
+![ejecución de las doce pruebas](img/f25-pytest-gold.png)
+
+## Tarea 19 - Revisión del código con Ruff
+
+Ejecutamos Ruff sobre los scripts y las pruebas. Se detectan siete problemas, cinco de ellos corregidos automáticamente. Los dos restantes corresponden a una variable `reenvios` sin utilizar.
+
+![avisos de Ruff](img/f26-ruff-test-errores.png)
+
+En lugar de ignorar la variable, añadimos `assert reenvios.count() == 0` en los casos de corrección y conflicto. Al repetir el análisis obtenemos `All checks passed!`.
+
+![validación de Ruff](img/26-correcion-ruff-passed.png)
+
+## Tarea 20 - Integración continua con GitHub Actions
+
+Guardamos las dependencias del entorno de pruebas en [requirements-tests.txt](requirements-tests.txt). El workflow [ci.yml](.github/workflows/ci.yml) prepara Python 3.12 y Java 17 en Ubuntu, instala las dependencias y ejecuta Ruff y pytest.
+
+Se configura para los push a `main` y a las ramas `extension/**`, y para los pull requests dirigidos a `main`. No requiere una conexión con Databricks, ya que las pruebas trabajan con DataFrames locales.
+
+La [ejecución registrada](https://github.com/lorenleey/LensData/actions/runs/46984445128) finaliza correctamente en 1 minuto y 17 segundos.
+
+![ejecución de GitHub Actions](img/f27-github-actions.png)
+
+Las doce pruebas también pasan en el entorno Linux de GitHub, en 39,07 segundos según pytest.
+
+![resultado de pytest en GitHub Actions](img/f27-github-actions-pytest.png)
+
+Estas pruebas complementan las pruebas de integración de MERGE, Auto Loader y Lakeflow que realizamos en Databricks. No escriben en las tablas Delta del proyecto ni modifican los checkpoints.
